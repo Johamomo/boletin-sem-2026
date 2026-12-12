@@ -173,6 +173,14 @@
     .pie-pagina h3 { font-size: 1rem; color: var(--sem-primario); }
     .credito-tablero { display: inline-flex; align-items: center; gap: .55rem; background: linear-gradient(135deg, #0b3c5d, #0f6e68); color: #fff; border-radius: 1rem; padding: .55rem 1.1rem; line-height: 1.4; font-size: .82rem; }
     .credito-tablero i { color: #5eead4; font-size: 1rem; }
+    /* Contador de visitas (GoatCounter) */
+    .contador-visitas { position: fixed; top: .7rem; right: .9rem; z-index: 1040; display: none; align-items: center; gap: .45rem; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border: 1px solid #dfe6ee; border-radius: 999px; padding: .32rem .8rem .32rem .4rem; font-size: .76rem; color: #38414d; box-shadow: 0 4px 14px rgba(11,60,93,.12); }
+    .contador-visitas.listo { display: inline-flex; animation: aparecer .5s ease; }
+    .contador-visitas .ico { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #0b3c5d, #0f8a83); color: #fff; font-size: .8rem; }
+    .contador-visitas b { font-family: 'Montserrat'; font-size: .9rem; color: #0b3c5d; font-variant-numeric: tabular-nums; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 991px) { .contador-visitas { top: auto; bottom: .8rem; right: .8rem; } }
+    @media print { .contador-visitas { display: none !important; } }
     .derechos { font-size: .74rem; color: var(--sem-texto-suave); border-top: 1px solid #e3e8ee; padding-top: .7rem; }
     .derechos a { color: var(--sem-primario); }
     .credito-tablero b { color: #a7f3d0; }
@@ -446,6 +454,7 @@
     </div>
   </aside>
 
+  <div class="contador-visitas" id="contadorVisitas" title="Visitas al tablero desde su publicación"><span class="ico"><i class="bi bi-eye-fill"></i></span><span><b id="numVisitas">0</b> visitas</span></div>
   <main class="contenido p-3 p-lg-4">
 
     <!-- ============ PORTADA ============ -->
@@ -2263,6 +2272,24 @@
   document.querySelectorAll('#listaSecciones a').forEach(a => a.addEventListener('click', () => { const oc = bootstrap.Offcanvas.getInstance(document.getElementById('sidebar')); if (oc) oc.hide(); }));
   window.addEventListener('resize', () => Object.values(INST).forEach(g => g.resize()));
   document.querySelectorAll('.revelar, #contadores [data-contar], [id^="kpis"]').forEach(el => { el.classList.add('revelar'); obsRevelar.observe(el); });
+
+  // Contador de visitas con GoatCounter (sin cookies). Solo cuenta y muestra cuando el tablero está publicado en internet.
+  (function () {
+    const SITIO = 'https://boletinsem.goatcounter.com';
+    if (!/^https?:/.test(location.protocol)) return;
+    window.goatcounter = { no_onload: true };
+    const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = SITIO + '/count';
+    s.onload = () => { try { window.goatcounter.count({ path: '/boletin-sem-2026' }); } catch (e) {} setTimeout(mostrar, 1500); };
+    document.head.appendChild(s);
+    function mostrar() {
+      fetch(SITIO + '/counter/' + encodeURIComponent('/boletin-sem-2026') + '.json').then(r => r.ok ? r.json() : null).then(d => {
+        if (!d || !d.count) return;
+        const n = parseInt(String(d.count).replace(/[^0-9]/g, ''), 10); if (!n) return;
+        document.getElementById('numVisitas').textContent = fmt(n);
+        document.getElementById('contadorVisitas').classList.add('listo');
+      }).catch(() => {});
+    }
+  })();
   </script>
 </body>
 </html>
