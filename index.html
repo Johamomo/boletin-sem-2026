@@ -2282,7 +2282,7 @@
     s.onload = () => { try { window.goatcounter.count({ path: '/boletin-sem-2026' }); } catch (e) {} setTimeout(mostrar, 1500); };
     document.head.appendChild(s);
     function mostrar() {
-      fetch(SITIO + '/counter/' + encodeURIComponent('/boletin-sem-2026') + '.json').then(r => r.ok ? r.json() : null).then(d => {
+      fetch(SITIO + '/counter/TOTAL.json').then(r => r.ok ? r.json() : null).then(d => {
         if (!d || !d.count) return;
         const n = parseInt(String(d.count).replace(/[^0-9]/g, ''), 10); if (!n) return;
         document.getElementById('numVisitas').textContent = fmt(n);
