@@ -427,10 +427,6 @@
         <li class="nav-item"><a class="nav-link" href="#prospectiva"><i class="bi bi-rocket-takeoff me-2"></i>Pereira 2054</a></li>
       </ul>
     </nav>
-    <div class="seccion-titulo">Filtro territorial</div>
-    <label class="form-label small text-white-50 mb-1" for="filtroComuna">Comuna o corregimiento</label>
-    <select class="form-select form-select-sm" id="filtroComuna"></select>
-    <div class="small text-white-50 mt-1" style="font-size:.72rem;">También puede hacer clic sobre cualquier territorio en los mapas.</div>
     <div class="seccion-titulo">Fechas de corte</div>
     <div class="d-grid gap-1">
       <div class="corte-item"><span>SOS Pereira (reportes)</span><strong>26 ago. 2026</strong></div>
@@ -443,7 +439,6 @@
     <div class="d-grid gap-2 mt-4">
       <button class="btn btn-sm fw-semibold" style="background-color: var(--sem-acento); color: #082a42;" data-accion="descargarPDF"><i class="bi bi-file-earmark-pdf me-1"></i> Descargar boletín (PDF)</button>
       <button class="btn btn-sm btn-outline-light" data-accion="verPDF"><i class="bi bi-eye me-1"></i> Ver boletín en otra pestaña</button>
-      <button class="btn btn-sm btn-outline-light" id="btnCSV"><i class="bi bi-filetype-csv me-1"></i> Descargar datos (CSV)</button>
       <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#modalFicha"><i class="bi bi-info-circle me-1"></i> Ficha metodológica</button>
     </div>
     <div class="mt-4 pt-3 border-top border-secondary small text-white-50">
@@ -1353,19 +1348,12 @@
   const MAPAS_TERR = ['cMapaExplorador', 'cRanking', 'cMapaReportes', 'cMapaRud', 'cMapaMental'];
   function seleccionarComuna(llave) {
     comunaSel = comunaSel === llave ? 'todas' : llave;
-    document.getElementById('filtroComuna').value = comunaSel;
     if (TIPO[comunaSel] === 'Corregimiento') ['cMapaExplorador', 'cMapaRud', 'cMapaReportes', 'cMapaMental'].forEach(id => {
       if (VISTA[id] === '3d') return;
       VISTA[id] = 'pereira'; document.querySelectorAll(`.btn-vista[data-mapa="${id}"] button`).forEach(b => b.classList.toggle('active', b.dataset.vista === 'pereira'));
     });
     actualizarPerfil(); MAPAS_TERR.forEach(refrescar);
   }
-  (function () {
-    const sel = document.getElementById('filtroComuna');
-    const ord = COMUNAS.slice().sort((a, b) => a[0].localeCompare(b[0], 'es'));
-    sel.innerHTML = '<option value="todas">Todo el municipio</option><optgroup label="Comunas">' + ord.filter(c => c[2] === 'Comuna').map(c => `<option value="${c[1]}">${c[0]}</option>`).join('') + '</optgroup><optgroup label="Corregimientos">' + ord.filter(c => c[2] === 'Corregimiento').map(c => `<option value="${c[1]}">${c[0]}</option>`).join('') + '</optgroup>';
-    sel.addEventListener('change', e => { comunaSel = 'todas'; if (e.target.value !== 'todas') seleccionarComuna(e.target.value); else { actualizarPerfil(); MAPAS_TERR.forEach(refrescar); } });
-  })();
   document.getElementById('selMetrica').addEventListener('change', () => { refrescar('cMapaExplorador'); refrescar('cRanking'); });
   actualizarPerfil();
 
@@ -2255,12 +2243,6 @@
       filas.push(`<tr><td>${f[COL.tema]}</td><td>${f[COL.ind]}</td><td>${f[COL.unidad]}</td><td>${f[COL.per]}</td><td>${f[COL.corte]}</td><td>${DATOS.fuentes[f[COL.fuente]]}</td><td>${notas}</td></tr>`); });
     document.getElementById('tablaFicha').innerHTML = filas.join('');
   })();
-  document.getElementById('btnCSV').addEventListener('click', () => {
-    const enc = ['Tema', 'Indicador', 'Desagregación', 'Categoría', 'Comuna o corregimiento', 'Llave de comuna', 'Tipo de territorio', 'Periodicidad', 'Periodo', 'Fecha de corte', 'Valor', 'Unidad', 'Fuente', 'Nota metodológica'];
-    const esc = x => { const s = x === null || x === undefined ? '' : String(x); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const lineas = [enc.join(';')].concat(FILAS.map(f => f.map((c, i) => i === COL.fuente ? esc(DATOS.fuentes[c]) : i === COL.valor ? String(c).replace('.', ',') : esc(c)).join(';')));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'Datos_Boletin_SEM_2026_II.csv'; a.click();
-  });
   // Boletín en PDF incrustado
   let urlPDF = null;
   function blobPDF() {
